@@ -1,0 +1,215 @@
+version: 2
+
+models:
+  - name: stg_accounts
+    description: "Account staging model."
+
+    columns:
+      - name: account_id
+        description: "Unique account ID."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: account_name
+        description: "Company name."
+
+      - name: created_at
+        description: "Date the account was created."
+
+      - name: time_zone
+        description: "Account time zone."
+
+      - name: country
+        description: "Account country."
+
+  - name: stg_locations
+    description: "Business location staging model linked to accounts."
+
+    columns:
+      - name: location_id
+        description: "Unique location ID."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: location_name
+        description: "Establishment name."
+
+      - name: account_id
+        description: "Reference to the parent account."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: is_archived
+        description: "True if the location is archived and non-billable."
+        data_tests:
+          - accepted_values:
+              values: [true, false]
+              config:
+                severity: warn
+
+      - name: city
+        description: "Location city."
+
+      - name: zipcode
+        description: "Location zipcode."
+
+      - name: country
+        description: "Location country."
+
+  - name: stg_memberships
+    description: "Employee membership staging model."
+
+    columns:
+      - name: membership_id
+        description: "Unique membership ID."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: user_id
+        description: "User ID associated with the employee."
+
+      - name: account_id
+        description: "Reference to the parent account."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: is_active
+        description: "Whether the employee membership is active."
+        data_tests:
+          - accepted_values: 
+              values: [true, false]
+              config:
+                severity: warn
+
+      - name: role
+        description: "Employee role."
+
+      - name: first_name
+        description: "Employee first name."
+
+      - name: last_name
+        description: "Employee last name."
+
+  - name: stg_user_contracts
+    description: "Employee contract staging model."
+
+    columns:
+      - name: user_contract_id
+        description: "Unique contract ID."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: membership_id
+        description: "Reference to the employee membership."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_memberships')
+              field: membership_id
+
+      - name: location_id
+        description: "Reference to the employee's home location."
+        data_tests:
+          - relationships:
+              to: ref('stg_locations')
+              field: location_id
+
+      - name: account_id
+        description: "Reference to the parent account."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: contract_start
+        description: "Contract start date."
+
+      - name: contract_end
+        description: "Contract end date. Null for ongoing permanent contracts."
+
+      - name: contract_type
+        description: "Contract type such as permanent, fixed-term, or seasonal."
+
+      - name: contract_time
+        description: "Scheduled weekly working hours."
+
+  - name: stg_shifts
+    description: "Scheduled work shift staging model."
+
+    columns:
+      - name: shift_id
+        description: "Unique shift ID."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: user_contract_id
+        description: "Reference to the employee contract."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_user_contracts')
+              field: user_contract_id
+
+      - name: account_id
+        description: "Reference to the parent account."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: starts_at_utc
+        description: "Shift start timestamp in UTC."
+
+      - name: ends_at_utc
+        description: "Shift end timestamp in UTC."
+
+      - name: planification_type
+        description: "Scheduling type."
+
+  - name: stg_rests
+    description: "Scheduled rest period staging model."
+
+    columns:
+      - name: rest_id
+        description: "Unique rest identifier."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: user_contract_id
+        description: "Reference to the employee contract."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_user_contracts')
+              field: user_contract_id
+
+      - name: account_id
+        description: "Reference to the parent account."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: starts_at_utc
+        description: "Rest start timestamp in UTC."
+
+      - name: ends_at_utc
+        description: "Rest end timestamp in UTC."
+
+      - name: rest_type
+        description: "Rest type such as weekly_rest, compensatory_rest, or training."

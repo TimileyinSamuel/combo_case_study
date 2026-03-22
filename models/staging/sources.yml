@@ -1,0 +1,25 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw source tables loaded into DuckDB for the Combo case study."
+
+    tables:
+      - name: accounts
+        description: "Raw accounts data. One record per customer account/company."
+
+      - name: locations
+        description: "Raw business locations linked to accounts."
+
+      - name: memberships
+        description: "Raw employee membership records linked to accounts."
+
+      - name: user_contracts
+        description: "Raw employee contract records linked to memberships and locations."
+
+      - name: shifts
+        description: "Raw scheduled work shifts linked to contracts."
+
+      - name: rests
+        description: "Raw scheduled rest periods linked to contracts."
