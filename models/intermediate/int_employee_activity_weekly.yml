@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: int_employee_activity_weekly
+    description: "Weekly contract-level activity derived from int_employee_activity_daily. Each row indicates that a contract had at least one qualifying schedule event during the UTC week."
+
+    columns:
+      - name: user_contract_id
+        description: "Contract identifier for the employee contract that had activity during the week."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_user_contracts')
+              field: user_contract_id
+
+      - name: account_id
+        description: "Account associated with the weekly contract activity record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: week_start
+        description: "UTC week start date (Monday) for the activity week."
+        data_tests:
+          - not_null
+
+      - name: active_days_in_week
+        description: "Number of distinct activity dates for the contract during the week."
+        data_tests:
+          - not_null
+
+      - name: had_activity_in_week
+        description: "Activity flag equal to 1 when the contract had at least one qualifying schedule event during the week."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [1]
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - user_contract_id
+            - week_start

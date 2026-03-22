@@ -1,0 +1,45 @@
+version: 2
+
+models:
+- name: int_all_schedules
+  description: "Unified scheduling events combining shifts and rests with valid contract references."
+
+  columns:
+    - name: event_id
+      description: "Source event identifier."
+
+    - name: event_type
+      description: "Type of scheduling event: shift or rest."
+      data_tests:
+        - accepted_values:
+            values: ['shift', 'rest']
+
+    - name: user_contract_id
+      description: "Contract associated with the event."
+      data_tests:
+        - not_null
+
+    - name: account_id
+      description: "Account associated with the event."
+      data_tests:
+        - not_null
+
+    - name: starts_at_utc
+      description: "Event start timestamp in UTC."
+      data_tests:
+        - not_null
+
+    - name: ends_at_utc
+      description: "Event end timestamp in UTC."
+      data_tests:
+        - not_null
+
+    - name: activity_date
+      description: "Calendar date derived from the event start timestamp."
+      data_tests:
+        - not_null
+
+    - name: week_start
+      description: "Start of the week in UTC used for billing rollups."
+      data_tests:
+        - not_null

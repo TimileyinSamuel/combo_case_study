@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: int_billable_employees_weekly
+    description: "Weekly billable employee records derived from weekly contract activity. Each row represents an employee membership that is billable for its contract location in a given UTC week."
+
+    columns:
+      - name: account_id
+        description: "Account associated with the billable employee record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: week_start
+        description: "UTC week start date (Monday) for the billing week."
+        data_tests:
+          - not_null
+
+      - name: membership_id
+        description: "Employee membership that is considered billable in the week."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_memberships')
+              field: membership_id
+
+      - name: user_contract_id
+        description: "Contract that generated the billable employee record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_user_contracts')
+              field: user_contract_id
+
+      - name: location_id
+        description: "Contract location used to assign billability for the employee in the week."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_locations')
+              field: location_id
+
+      - name: active_days_in_week
+        description: "Number of active days recorded for the contract during the billing week."
+        data_tests:
+          - not_null
+
+      - name: is_billable_employee
+        description: "Flag equal to 1 when the employee is billable for the contract location in the week."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [1]
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - membership_id
+            - location_id
+            - week_start

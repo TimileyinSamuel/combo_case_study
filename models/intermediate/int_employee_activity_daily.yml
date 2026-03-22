@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: int_employee_activity_daily
+    description: "Daily contract-level activity derived from int_all_schedules.
+                  Each row indicates that a contract had at least one qualifying
+                  schedule event (shift or rest) on a given UTC date. This model
+                  deduplicates multiple same-day events into a single daily activity
+                  record and serves as an input to weekly billing logic."
+
+    columns:
+      - name: user_contract_id
+        description: "Contract identifier for the employee contract that had activity
+                      on the given date."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_user_contracts')
+              field: user_contract_id
+
+      - name: account_id
+        description: "Account associated with the contract activity record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: activity_date
+        description: "UTC calendar date on which the contract had at least one shift or rest event."
+        data_tests:
+          - not_null
+
+      - name: week_start
+        description: "UTC week start date (Monday) corresponding to the activity_date. Used for downstream weekly billing aggregations."
+        data_tests:
+          - not_null
+
+      - name: schedule_count
+        description: "Number of schedule events recorded for the contract on the
+                      activity_date. Includes both shifts and rests."
+        data_tests:
+          - not_null
+
+      - name: had_activity
+        description: "Activity flag equal to 1 when the contract had at least one
+                      qualifying schedule event on the activity_date."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [1]
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - user_contract_id
+            - activity_date

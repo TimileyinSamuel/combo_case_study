@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: int_location_metrics_weekly
+    description: "Weekly location-level billing inputs derived from billable employee records. Each row represents a location in a given UTC week, including billable employee count, archived status, billable status, and location size bucket."
+
+    columns:
+      - name: account_id
+        description: "Account associated with the location-week record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: location_id
+        description: "Location associated with the weekly billing input record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_locations')
+              field: location_id
+
+      - name: week_start
+        description: "UTC week start date (Monday) for the billing week."
+        data_tests:
+          - not_null
+
+      - name: billable_employee_count
+        description: "Number of distinct billable employees assigned to the location in the week."
+        data_tests:
+          - not_null
+
+      - name: is_archived
+        description: "Flag indicating whether the location is archived in the source data."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+
+      - name: is_billable_location
+        description: "Flag indicating whether the location is billable. A location is billable when it is not archived."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+
+      - name: location_size
+        description: "Weekly location size bucket derived from billable employee count."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['micro', 'small', 'large']
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - location_id
+            - week_start
