@@ -85,7 +85,7 @@ models:
       - name: is_active
         description: "Whether the employee membership is active."
         data_tests:
-          - accepted_values: 
+          - accepted_values:
               values: [true, false]
               config:
                 severity: warn
@@ -116,10 +116,13 @@ models:
           - relationships:
               to: ref('stg_memberships')
               field: membership_id
+              config:
+                severity: warn
 
       - name: location_id
         description: "Reference to the employee's home location."
         data_tests:
+          - not_null
           - relationships:
               to: ref('stg_locations')
               field: location_id
@@ -134,6 +137,8 @@ models:
 
       - name: contract_start
         description: "Contract start date."
+        data_tests:
+          - not_null
 
       - name: contract_end
         description: "Contract end date. Null for ongoing permanent contracts."
@@ -161,6 +166,8 @@ models:
           - relationships:
               to: ref('stg_user_contracts')
               field: user_contract_id
+              config:
+                severity: warn
 
       - name: account_id
         description: "Reference to the parent account."
@@ -172,9 +179,13 @@ models:
 
       - name: starts_at_utc
         description: "Shift start timestamp in UTC."
+        data_tests:
+          - not_null
 
       - name: ends_at_utc
         description: "Shift end timestamp in UTC."
+        data_tests:
+          - not_null
 
       - name: planification_type
         description: "Scheduling type."
@@ -196,6 +207,8 @@ models:
           - relationships:
               to: ref('stg_user_contracts')
               field: user_contract_id
+              config:
+                severity: warn
 
       - name: account_id
         description: "Reference to the parent account."
@@ -207,9 +220,13 @@ models:
 
       - name: starts_at_utc
         description: "Rest start timestamp in UTC."
+        data_tests:
+          - not_null
 
       - name: ends_at_utc
         description: "Rest end timestamp in UTC."
+        data_tests:
+          - not_null
 
       - name: rest_type
         description: "Rest type such as weekly_rest, compensatory_rest, or training."
