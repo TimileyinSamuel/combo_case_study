@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: fct_location_revenue_weekly
+    description: "Weekly location-level revenue fact derived from location billing metrics. Each row represents the expected weekly revenue for a location under the usage-based pricing model."
+
+    columns:
+      - name: account_id
+        description: "Account associated with the location revenue record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: location_id
+        description: "Location associated with the weekly revenue record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_locations')
+              field: location_id
+
+      - name: week_start
+        description: "UTC week start date (Monday) for the revenue record."
+        data_tests:
+          - not_null
+
+      - name: billable_employee_count
+        description: "Number of distinct billable employees assigned to the location in the week."
+        data_tests:
+          - not_null
+
+      - name: location_size
+        description: "Weekly location size bucket derived from billable employee count."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['micro', 'small', 'large']
+
+      - name: is_billable_location
+        description: "Flag indicating whether the location is billable. Archived locations are non-billable."
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [true, false]
+
+      - name: base_price
+        description: "Weekly base price assigned from the location size bucket."
+        data_tests:
+          - not_null
+
+      - name: employees_in_7_39_band
+        description: "Number of employees charged in the 7th to 39th employee pricing band."
+        data_tests:
+          - not_null
+
+      - name: employees_in_40_plus_band
+        description: "Number of employees charged in the 40th-plus employee pricing band."
+        data_tests:
+          - not_null
+
+      - name: extra_employee_cost
+        description: "Additional weekly employee cost above the included first 6 employees."
+        data_tests:
+          - not_null
+
+      - name: total_location_revenue
+        description: "Expected weekly revenue for the location under the pricing model."
+        data_tests:
+          - not_null
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - location_id
+            - week_start

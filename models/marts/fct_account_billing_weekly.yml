@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: fct_account_billing_weekly
+    description: "Weekly account-level billing fact derived from location revenue. Each row represents the number of billable locations, number of billable employees, and expected weekly revenue for an account."
+
+    columns:
+      - name: account_id
+        description: "Account associated with the weekly billing record."
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts')
+              field: account_id
+
+      - name: week_start
+        description: "UTC week start date (Monday) for the billing week."
+        data_tests:
+          - not_null
+
+      - name: billable_locations
+        description: "Number of billable locations for the account in the week."
+        data_tests:
+          - not_null
+
+      - name: billable_employees
+        description: "Total number of billable employees across billable locations for the account in the week."
+        data_tests:
+          - not_null
+
+      - name: expected_weekly_revenue
+        description: "Expected weekly revenue for the account under the usage-based pricing model."
+        data_tests:
+          - not_null
+
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns:
+            - account_id
+            - week_start
