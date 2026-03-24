@@ -1,4 +1,4 @@
-# Combo Billing Case Study
+# Billing Analytics Pipeline
 
 ## 📌 Overview
 
